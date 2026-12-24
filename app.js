@@ -3,8 +3,9 @@
 // Lo que viaja va cifrado (AES-GCM) con la clave que está después del # del enlace; esa clave nunca llega al servidor.
 const SERVIDORES = window.SERVIDORES || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
 const $ = id => document.getElementById(id), enc = new TextEncoder(), dec = new TextDecoder();
-const leer = k => { try { return localStorage.getItem(k) } catch { return null } };
-const guardar = (k, v) => { try { localStorage.setItem(k, v) } catch {} };
+const PRUEBA = location.search === '?prueba'; // sin copia local ni contenido inicial: solo muestra lo que llega por la red
+const leer = k => { if (PRUEBA) return null; try { return localStorage.getItem(k) } catch { return null } };
+const guardar = (k, v) => { if (PRUEBA) return; try { localStorage.setItem(k, v) } catch {} };
 const azar = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => (b % 36).toString(36)).join('');
 let clave = location.hash.slice(1);
 if (!/^[a-z0-9]{16,64}$/.test(clave)) { clave = leer('ultima') || azar(24); history.replaceState(null, '', '#' + clave); }
@@ -46,6 +47,7 @@ function publicar(ms) {
 }
 function estado() {
   const n = clientes.filter(c => c.connected).length;
+  $('estado').title = n + ' de ' + clientes.length + ' servidores';
   $('estado').textContent = n ? 'En línea, se actualiza sola' : navigator.onLine ? 'Conectando…' : 'Sin internet: tus cambios se envían al volver';
 }
 function conectar() {
@@ -64,7 +66,7 @@ function conectar() {
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) for (const c of clientes) if (!c.connected) c.reconnect(); });
 addEventListener('online', estado); addEventListener('offline', estado);
-addEventListener('storage', e => { if (e.key === 'lista:' + clave && e.newValue) { fusionar(JSON.parse(e.newValue)); pintar(); } });
+addEventListener('storage', e => { if (!PRUEBA && e.key === 'lista:' + clave && e.newValue) { fusionar(JSON.parse(e.newValue)); pintar(); } });
 
 const $$ = n => '$' + Math.round(n).toLocaleString('es-CO');
 const num = s => Math.min(+String(s).replace(/\D/g, '') || 0, 999999999);
@@ -145,6 +147,6 @@ $('compartir').onclick = async () => {
   const h = async s => new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(s)));
   aes = await crypto.subtle.importKey('raw', await h('cifrado:' + clave), 'AES-GCM', false, ['encrypt', 'decrypt']);
   tema = 'lista-compartida/' + Array.from(await h('tema:' + clave), b => b.toString(16).padStart(2, '0')).join('').slice(0, 40);
-  try { const r = await fetch('inicio.bin'); if (r.ok) { fusionar(await descifrar(await r.arrayBuffer())); persistir(); pintar(); } } catch {} // solo abre con la clave correcta
+  if (!PRUEBA) try { const r = await fetch('inicio.bin'); if (r.ok) { fusionar(await descifrar(await r.arrayBuffer())); persistir(); pintar(); } } catch {} // solo abre con la clave correcta
   estado(); conectar();
 })();
