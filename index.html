@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lista"><meta name="theme-color" content="#B3122B">
+<meta property="og:title" content="Lista de compras compartida"><meta property="og:description" content="Ábrela, tacha lo que ya compraste y agrega lo que falte.">
+<link rel="apple-touch-icon" href="icono.png"><link rel="icon" href="icono.png">
+<title>Lista compartida</title><link rel="stylesheet" href="estilo.css"></head><body>
+<header><div class="in"><div><h1>La lista</h1><p id="estado" role="status">Conectando…</p></div><button id="compartir" type="button">Compartir</button></div></header>
+<main>
+<nav id="filtros" aria-label="Filtrar"></nav>
+<ul id="pend" class="hoja" aria-label="Por comprar"></ul>
+<p id="vacio" hidden></p>
+<h2 id="tlistos">Ya comprado</h2><ul id="listos" class="hoja" aria-label="Ya comprado"></ul>
+<dl id="cuentas"></dl>
+<h2>Quiénes van</h2><ul id="gente" class="hoja"></ul>
+<form id="fgente"><input id="gnombre" placeholder="Agregar nombre" aria-label="Nombre" maxlength="40" autocomplete="off"><button>Agregar</button></form>
+<h2><label for="nota">Notas</label></h2><textarea id="nota" rows="3" maxlength="1500" placeholder="Algo que todos deban ver"></textarea>
+</main>
+<form id="nuevo"><div class="in"><input id="nombre" placeholder="Agregar a la lista" aria-label="Producto" maxlength="80" autocomplete="off" enterkeyhint="done"><input id="precio" inputmode="numeric" placeholder="$" aria-label="Precio" maxlength="11" autocomplete="off"><button aria-label="Agregar producto">+</button></div></form>
+<dialog id="editor"><form method="dialog"><h2>Editar</h2>
+<label>Producto<input id="enombre" maxlength="80" autocomplete="off"></label>
+<label>Precio<input id="eprecio" inputmode="numeric" maxlength="11" autocomplete="off"></label>
+<label>Marcas (P, M…)<input id="emarca" maxlength="24" autocomplete="off"></label>
+<label>Detalle<input id="edetalle" maxlength="80" autocomplete="off"></label>
+<label class="fila"><input id="eurg" type="checkbox"> Urgente</label>
+<div class="bot"><button value="borrar" class="rojo" type="submit">Borrar</button><button value="no" type="submit" formnovalidate>Cancelar</button><button value="ok" class="lleno" type="submit" id="eok">Guardar</button></div></form></dialog>
+<div id="aviso" role="status" hidden><span></span><button type="button">Deshacer</button></div>
+<script src="mqtt.min.js"></script><script src="app.js"></script></body></html>
