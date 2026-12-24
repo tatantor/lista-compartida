@@ -1,7 +1,7 @@
 'use strict';
 // Cada teléfono guarda una copia completa y la fusiona con las demás: por registro, gana el cambio más reciente.
 // Lo que viaja va cifrado (AES-GCM) con la clave que está después del # del enlace; esa clave nunca llega al servidor.
-const SERVIDORES = window.SERVIDORES || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+const SERVIDORES = window.SERVIDORES || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt', 'wss://mqtt.eclipseprojects.io:443/mqtt'];
 const $ = id => document.getElementById(id), enc = new TextEncoder(), dec = new TextDecoder();
 const PRUEBA = location.search === '?prueba'; // sin copia local ni contenido inicial: solo muestra lo que llega por la red
 const leer = k => { if (PRUEBA) return null; try { return localStorage.getItem(k) } catch { return null } };
